@@ -1,6 +1,7 @@
 <?php
 
 @include_once __DIR__ . '/vendor/autoload.php';
+include_once __DIR__ . '/src/Host.php';
 include_once __DIR__ . '/src/MarkdownPlus.php';
 
 Kirby::plugin('pgfactory/markdownplus', [
@@ -17,17 +18,15 @@ Kirby::plugin('pgfactory/markdownplus', [
 
 
 /**
- * Intercept kirby's page() helper, which may override result based on global variable $pfyOverridePage
+ * Kirby's page() helper, except that the current page may be overridden by the application
+ * (see Host::setPageResolver()).
  * @param string|null $arg
  * @return \Kirby\Cms\Page|mixed|null
  */
 function pfyPage(string|null $arg = null)
 {
-    if (($arg === null) && class_exists('\\PgFactory\\PageFactory\\PageFactory')) {
-        $page = $GLOBALS['pfyOverridePage'] ?? false;
-        if ($page) {
-            return $page;
-        }
+    if ($arg === null) {
+        return PgFactory\MarkdownPlus\Host::page();
     }
     return page($arg);
 } // pfyPage

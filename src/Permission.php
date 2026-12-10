@@ -149,11 +149,7 @@ class Permission
             if ($submittedAccessCode === $accessCode) {
                 // match found -> log in
                 $email = $user->email();
-                if (!(\PgFactory\PageFactory\PageFactory::$lang??false)) {
-                    $message = 'You are logged in now as '.$name;
-                } else {
-                    $message = \PgFactory\PageFactory\TransVars::getVariable('pfy-logged-in-as').$name;
-                }
+                $message = Host::translate('pfy-logged-in-as', 'You are logged in now as ').$name;
                 $session->set('pfy.accessCodeUser', $email);
                 self::mylog("AccessCode '$submittedAccessCode' validated and user logged-in as '$email' on page '$page'", PFY_LOGIN_LOG_FILE);
                 self::reloadAgent(message: $message);
@@ -169,7 +165,7 @@ class Permission
             self::$anonAccess[$page] = true;
             self::mylog("AccessCode '$submittedAccessCode' validated on page '$page'", PFY_LOGIN_LOG_FILE);
             return 'anon';
-        } elseif (\PgFactory\PageFactory\PageFactory::$dev??false) {
+        } elseif (Host::isDev()) {
                 self::mylog("Invalid AccessCode '$submittedAccessCode' received for page '$page'", PFY_LOGIN_LOG_FILE);
         }
         return false;
